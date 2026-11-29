@@ -13,6 +13,7 @@ export function deleteResource(id: string) {
           const a = b.library.articles.find((a) => a.id === id);
           if (!a) return;
           const lib = b.library;
+          lib.spaces=lib.spaces.map(s=>s.objective?{...s,objective:{...s.objective,maps:s.objective.maps.filter(m=>m.resource!==id),papers:s.objective.papers.filter(p=>p.resource!==id),topics:s.objective.topics.map(t=>t.source===id?{...t,source:'Source removed'}:t)}}:s);
           lib.articles = lib.articles.filter((a) => a.id !== id);
           lib.links = lib.links.filter((l) => l.articleId !== id);
           lib.highlights = lib.highlights?.filter((h) => h.articleId !== id) ?? [];

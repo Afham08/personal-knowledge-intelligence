@@ -9,6 +9,7 @@ export async function annotateCurrent(
   color: Annotation['color'],
   note: string,
   capture: boolean,
+  topicId?:string,
 ) {
   const tab = await getActiveTab();
   if (!tab?.url || !isWebUrl(tab.url)) throw new Error('Click PKI on a supported article tab first.');
@@ -47,23 +48,20 @@ export async function annotateCurrent(
   const article = saved ?? (await identifyArticle(await extractFromTab(tab)));
   await updateLibrary((current) => {
     const base = attachArticle(current, article, spaceId, '');
-    if (
-      base.highlights?.some(
+    const previous=base.highlights?.find(
         (h) =>
           h.articleId === article.id &&
           h.spaceId === spaceId &&
           h.start === anchor.start &&
           h.quote === anchor.quote,
-      )
-    )
-      return base;
-    return {
-      ...base,
-      highlights: [
-        ...(base.highlights ?? []),
-        { ...anchor, id: crypto.randomUUID(), articleId: article.id, spaceId, color, note },
-      ],
-    };
+      );
+    const h=previous??{...anchor,id:crypto.randomUUID(),articleId:article.id,spaceId,color,note};
+    const next=previous?base:{...base,highlights:[...(base.highlights??[]),h]};
+    if(!topicId)return next;
+    const obj=next.spaces.find(s=>s.id===spaceId)?.objective;
+    if(!obj?.topics.some(t=>t.id===topicId))throw new Error('Choose an existing topic.');
+    const ref=article.id+'/h'+h.id+'/0';if(obj.maps.some(m=>m.ref===ref&&m.topic===topicId))return next;
+    return {...next,spaces:next.spaces.map(s=>s.id!==spaceId?s:{...s,objective:{...obj,maps:[...obj.maps,{topic:topicId,ref,resource:article.id,label:article.title+' · highlight',text:h.quote.slice(0,2000)}]}})};
   });
   return 'Highlight saved.';
 }

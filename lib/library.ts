@@ -56,7 +56,7 @@ export async function updateLearningGoal(spaceId: string, learningGoal: string):
   await updateLibrary((current) => ({
     ...current,
     spaces: current.spaces.map((space) =>
-      space.id === spaceId ? { ...space, learningGoal: learningGoal.trim().slice(0, MAX_LEARNING_GOAL) } : space,
+      space.id === spaceId ? { ...space, learningGoal: learningGoal.trim().slice(0, MAX_LEARNING_GOAL), ...(space.objective && learningGoal.trim() ? {objective:{...space.objective,goal:learningGoal.trim().slice(0,MAX_LEARNING_GOAL)}} : {}) } : space,
     ),
   }));
 }

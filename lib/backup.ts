@@ -1,3 +1,4 @@
+import {validObjective} from './objective.ts';
 import {isDocument} from './documents.ts';
 import { colors, type Annotation } from './anchors.ts';
 import { emptyKnowledge, knowledgeKey, validKnowledge, type Knowledge } from './revision.ts';
@@ -30,7 +31,8 @@ export function validateLibrary(v: unknown): Library {
   requireValue(isObject(v) && v.version === 1 && Array.isArray(v.spaces) && Array.isArray(v.articles) && Array.isArray(v.links));
   const spaces = v.spaces.map(s => {
     requireValue(isObject(s) && string(s.id, 100) && string(s.name, 80) && string(s.learningGoal, 600, true));
-    return { id: s.id, name: s.name, learningGoal: s.learningGoal };
+    requireValue(s.objective===undefined||validObjective(s.objective));
+    return { id: s.id, name: s.name, learningGoal: s.learningGoal,...(s.objective?{objective:s.objective}:{}) };
   });
   const articles = v.articles.map(a => {
     requireValue(isObject(a) && string(a.id, 64) && webUrl(a.url) && string(a.title, 300) && string(a.text, 100000) && typeof a.truncated === 'boolean');
@@ -51,6 +53,15 @@ export function validateLibrary(v: unknown): Library {
     return { spaceId: l.spaceId, articleId: l.articleId, note: l.note };
   });
   unique(spaces, s => s.id); unique(articles, a => a.id); unique(links, linkKey);
+  for(const space of spaces){
+    const ids=new Set(links.filter(l=>l.spaceId===space.id).map(l=>l.articleId));
+    for(const m of space.objective?.maps??[])requireValue(ids.has(m.resource));
+    for(const p of space.objective?.papers??[]){
+      requireValue(ids.has(p.resource));
+      const source=v.articles.find(a=>a.id===p.resource);
+      requireValue(p.questions.every(q=>!q.page||source?.pages?.some((page:{page:number})=>page.page===q.page)));
+    }
+  }
   let highlights: Annotation[]|undefined;
   if(v.highlights!==undefined){
     requireValue(Array.isArray(v.highlights));
@@ -124,6 +135,21 @@ export function mergeBackup(local: Backup, incoming: Backup) {
     spaces: merge(local.library.spaces, incoming.library.spaces, s => s.id),
     articles: merge(local.library.articles, incoming.library.articles, a => a.id),
     links: merge(local.library.links, incoming.library.links, linkKey) };
+  for(const space of library.spaces){
+    const incomingObjective=incoming.library.spaces.find(s=>s.id===space.id)?.objective;
+    if(!incomingObjective||!local.library.spaces.some(s=>s.id===space.id))continue;
+    const current=space.objective;
+    if(!current){library.spaces=library.spaces.map(s=>s===space?{...s,objective:incomingObjective}:s);added++;continue;}
+    const papers=merge(current.papers,incomingObjective.papers,p=>p.resource).map(p=>{
+      const extra=incomingObjective.papers.find(v=>v.resource===p.resource);
+      return extra&&current.papers.some(v=>v.resource===p.resource)?{...p,questions:merge(p.questions,extra.questions,q=>q.id)}:p;
+    });
+    const objective={...current,papers,topics:merge(current.topics,incomingObjective.topics,t=>t.id),
+      maps:merge(current.maps,incomingObjective.maps,m=>JSON.stringify([m.topic,m.resource,m.ref])),
+      activity:merge(current.activity,incomingObjective.activity,a=>JSON.stringify([a.at,a.topic,a.kind,a.ref])),
+      syllabi:merge(current.syllabi??[],incomingObjective.syllabi??[],s=>s.id)};
+    library.spaces=library.spaces.map(s=>s===space?{...s,objective}:s);
+  }
   if(local.library.highlights||incoming.library.highlights)library.highlights=merge(local.library.highlights??[],incoming.library.highlights??[],h=>h.id);
   const study = merge(local.study, incoming.study, studyKey);
   const cache = Object.fromEntries(merge(Object.entries(local.cache), Object.entries(incoming.cache), ([key]) => key, 30));

@@ -1,7 +1,8 @@
 import type { Annotation } from './anchors';
 import type { ExtractedArticle } from './article';
 
-export type KnowledgeSpace = { id: string; name: string; learningGoal: string };
+import type {Objective} from './objective';
+export type KnowledgeSpace = { objective?:Objective; id: string; name: string; learningGoal: string };
 export type SavedArticle = ExtractedArticle & { id: string };
 export type SpaceArticle = { spaceId: string; articleId: string; note: string };
 

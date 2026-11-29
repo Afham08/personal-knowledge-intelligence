@@ -6,7 +6,7 @@ export const knowledgeKey = 'pki.knowledge.v1';
 export const verdicts = ['Correct', 'Partially Correct', 'Incorrect', 'Unable to Assess'] as const;
 export type Verdict = (typeof verdicts)[number];
 export type Card = Practice & { id: string; concepts: string[] };
-export type Rating = { id: string; cardId: string; at: number; verdict: Verdict; replaces?: string };
+export type Rating = { id: string; cardId: string; at: number; verdict: Verdict; completedSession?:true; replaces?: string };
 export type Knowledge = { turns: Turn[]; cards: Card[]; ratings: Rating[] };
 export function emptyKnowledge(): Knowledge {
   return { turns: [], cards: [], ratings: [] };
@@ -55,6 +55,7 @@ export function validKnowledge(v: unknown): v is Knowledge {
       !ids.has(String(r.cardId)) ||
       !Number.isSafeInteger(r.at) ||
       !verdicts.includes(r.verdict as Verdict) ||
+      (r.completedSession !== undefined && (r.completedSession!==true||!!r.replaces)) ||
       (r.replaces !== undefined && !str(r.replaces, 100))
     )
       return false;

@@ -127,7 +127,9 @@ try {
     );
   }
   await until(() => run("!!document.querySelector('nav')")).catch(async e=>{throw Error(e.message+' '+await run("JSON.stringify([location.href,document.title,document.body.innerText.slice(0,350)])"));});
-  if(process.env.PKI_EDUCATION_TEST){
+  if(process.env.PKI_NAVIGATOR_TEST){
+    await (await import('./test-navigator.mjs')).checkNavigator({root,run,click,until,send});
+  }else if(process.env.PKI_EDUCATION_TEST){
     const {checkEducation}=await import('./test-education.mjs');
     await checkEducation({run,click,until,send,reopen:!!process.env.PKI_EDUCATION_REOPEN});
     if(!process.env.PKI_EDUCATION_REOPEN){
@@ -137,7 +139,7 @@ try {
     }
   }else if(process.env.PKI_PACKAGED_DIR){
     await click('Settings');
-    assert.equal(await run("chrome.runtime.getManifest().version_name"),'0.3.0-beta.2');
+    assert.equal(await run("chrome.runtime.getManifest().version_name"),'0.4.0-beta.1');
     assert.equal(await run("chrome.runtime.getManifest().host_permissions"),undefined);
     assert.equal(await run("document.body.innerText.includes('Enable local AI')"),true);
     console.log('Unmodified packaged extension installed and loaded Settings with AI disabled.');

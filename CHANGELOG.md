@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.0-beta.1 — goal-oriented study navigator
+
+- Optional study objectives connect confirmed syllabus topics, papers, lecture notes, web evidence and revision in each space.
+- Study Now explains its recommendations. Paper references open the relevant extracted page. Markdown reports distinguish estimates, confirmed mappings and recorded practice.
+- Adds a guided subject workflow and an isolated Computer Networks demonstration. Existing library and backup formats support ordinary spaces.
+
+
 ## 0.3.0-beta.2 — guided introduction
 
 - Home offers a two-step guided start, a separate offline Python demo, or independent exploration. Six short modules cover 14 real actions, with contextual navigation, examples, automatic completion signals and locally remembered progress.

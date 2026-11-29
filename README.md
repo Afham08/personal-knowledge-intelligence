@@ -1,6 +1,25 @@
 # Personal Knowledge Intelligence
 
-PKI is an experimental Chrome and Brave side-panel extension for collecting reading material, connecting sources and practicing recall. Its starting question was practical: after saving several articles about the same subject, could a reader find the relevant passage again, explain it in their own words, and revisit it later? This project explores how far browser-native capture, local storage, retrieval and optional on-device AI can take that workflow.
+PKI is a privacy-first Chrome and Brave extension that connects a learning goal to syllabus topics, lecture notes, past questions, web tutorials, active recall and revision. A structured objective helps a student choose what to study next and see the evidence behind that recommendation. Ordinary Knowledge Spaces remain available for open-ended reading.
+
+## Prepare for a university subject
+
+1. In **Spaces**, create or select a subject space. Open **Add study objective**, enter the learning goal, optional exam date and daily minutes, then save.
+2. Open **Syllabus and roadmap**. Import a selectable-text PDF, paste the syllabus, capture a syllabus webpage, or enter topics manually. Review the headings, subtopics, familiarity and duration before choosing **Confirm topics**. Each imported topic retains a source reference.
+3. Select a study topic and open **Topic materials and evidence**. Import lecture notes, then choose **Suggest topic material** or select a passage yourself. Read it before confirming. Eligible evidence includes saved passages, notes, highlights, cached analysis references and recall material.
+4. In **Previous-year question bank**, select one or more PDFs. For each paper, check question numbering, wording, session, marks, topic and page against **Original extracted pages**. Tick **Confirm this mapping** where appropriate, then **Save reviewed paper**. You can correct a paper later. Exact wording and possible similarity are labeled separately.
+5. On **Home**, select the subject space and choose **Study now**. Read the recommendation reasons, open supporting material, answer a past question from memory and record the attempt. Use the reader for local analysis or recall. Mark a topic studied when ready, then move to the next recommendation. On a tutorial webpage, click the toolbar icon and choose **Compare current webpage to objective** to map a page or selection.
+6. Return to **Spaces → Progress, gaps and estimated schedule** to inspect coverage, check estimates or export the Markdown report. **Settings → Export backup** preserves objectives, original imported text, mappings and recorded activity locally.
+
+**Five-minute offline demo.** In Spaces expand **Try a Computer Networks study objective**. Inspect the routing recommendation and its mapped lecture note, compare the two clearly fictional papers, answer from memory, then mark the demo topic studied. Inspect the checksum resource gap. Reset the example to start again. For a guided walkthrough with your own documents, open the **Prepare for an exam** tutorial in Settings.
+
+### How the navigator works
+
+The optional objective lives inside its Knowledge Space. PDF.js extracts bounded selectable text and original page offsets locally. The roadmap and paper parsers propose editable rows. Topic assignments refer to stable IDs, and evidence snapshots point back to shared resources. Confirming a paper and attaching its document use a single locked local-storage update. Older libraries can be opened without conversion. Back up before changing extension folders.
+
+Recommendations use explicit pins, due practice on mapped resources, studied status, confirmed paper counts, printed marks and material availability. The estimated schedule divides unfinished topic estimates across the daily budget. Historical questions describe only the imported papers. Estimated minutes do not measure time spent. The report lists actual actions and corrected recall ratings. Session completion markers are available for new completed revision sessions.
+
+Columns, scanned pages, tables and unusual numbering can need manual transcription or external OCR. Missing marks and sessions stay unspecified. Similarity and semantic retrieval are suggestions for review. With local AI enabled and an existing embedding index, matching can use mapped passages by meaning. Keyword matching works offline. A passage reference lets the reader inspect evidence; an AI explanation still needs checking. No additional browser permissions, accounts or cloud endpoints are required.
 
 ## First five minutes
 
@@ -61,7 +80,7 @@ The screenshot uses synthetic study material in a real Brave profile. Solid line
 
 ## Install the beta in Chrome or Brave
 
-1. Extract `pki-0.3.0-beta.2-chrome-mv3.zip` into a dedicated folder. Open the folder and check that `manifest.json` is directly inside it.
+1. Extract `pki-0.4.0-beta.1-chrome-mv3.zip` into a dedicated folder. Open the folder and check that `manifest.json` is directly inside it.
 2. Open `chrome://extensions` or `brave://extensions`, enable **Developer mode**, select **Load unpacked**, and choose that folder. Use a Chromium browser version 116 or newer with side-panel support.
 3. Pin **Personal Knowledge Intelligence** in the Extensions menu. On an ordinary article page, click the toolbar icon to open the panel and grant temporary access to that tab.
 
@@ -134,7 +153,7 @@ A reference opens a real supplied passage. Whether it supports a particular inte
 
 ## Project status and lessons
 
-Version 0.3.0-beta.2 concludes planned feature development as an unpacked portfolio beta. Browser tests exercise the extension UI, including capture, recall, offline reopening, revision, multi-source chat, incremental indexing, backup restore, native highlights, PDF extraction, graph rendering and Markdown export. Those browser tests use fixture model responses. Live generation and assessment were exercised separately on qwen3:4b and qwen2.5:1.5b. The smaller model can abstain on a question that the larger model answers using both sources. Local semantic indexing requires an installed embedding model; the final verification machine had only generation models.
+Version 0.3.0-beta.2 concluded planned feature development as an unpacked portfolio beta. Browser tests exercise the extension UI, including capture, recall, offline reopening, revision, multi-source chat, incremental indexing, backup restore, native highlights, PDF extraction, graph rendering and Markdown export. Those browser tests use fixture model responses. Live generation and assessment were exercised separately on qwen3:4b and qwen2.5:1.5b. The smaller model can abstain on a question that the larger model answers using both sources. Local semantic indexing requires an installed embedding model; the final verification machine had only generation models.
 
 Three lessons emerged from testing: an exact passage reference makes an answer inspectable without proving it correct; a saved quote is more durable than a DOM position on a changing webpage; and separating primary data from derived indexes makes offline use and recovery practical. PDFs with inaccessible text, ambiguous highlight locations and incomplete model answers are explicit product limits. No public store publication or project license has been approved.
 
@@ -149,6 +168,6 @@ npm test
 npm run package
 ```
 
-The build directory is `.output/chrome-mv3`. Packaging validates manifest metadata, assets, required icons and archive contents, then writes `.output/pki-0.3.0-beta.2-chrome-mv3.zip`. If your system names Python `python3`, run `npm run build` followed by `python3 scripts/package.py`. CI runs type checking, the fixture-based test suite and packaging. For the headless integration check, set `PKI_TEST_BROWSER` to a Brave or Chrome for Testing executable and run `npm run test:browser` after building. This uses a disposable profile, a local webpage, fixture AI responses and a test-only local host grant. Live model inference is checked separately.
+The build directory is `.output/chrome-mv3`. Packaging validates manifest metadata, assets, required icons and archive contents, then writes `.output/pki-0.4.0-beta.1-chrome-mv3.zip`. If your system names Python `python3`, run `npm run build` followed by `python3 scripts/package.py`. CI runs type checking, the fixture-based test suite and packaging. For the headless integration check, set `PKI_TEST_BROWSER` to a Brave or Chrome for Testing executable and run `npm run test:browser` after building. This uses a disposable profile, a local webpage, fixture AI responses and a test-only local host grant. Live model inference is checked separately.
 
 See the [privacy policy](PRIVACY.md), [beta release notes](CHANGELOG.md), [contribution guidelines](CONTRIBUTING.md) and [store submission checklist](docs/store-submission.md). The owner has yet to select a license for PKI's original code. Bundled dependency notices are included in the distribution.

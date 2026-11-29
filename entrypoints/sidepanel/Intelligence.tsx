@@ -44,7 +44,7 @@ export function useKnowledge() {
   }, []);
   return { data, error };
 }
-function useTask() {
+export function useTask() {
   const request = useRef<AbortController>(undefined);
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState('');
@@ -376,7 +376,7 @@ export function DailyReview({ space }: { space?: string }) {
     void task.run(async () => {
       await changeKnowledge((d) => {
         if (!d.cards.some((c) => c.id === id)) d.cards.push(row.card);
-        d.ratings.push({ id: crypto.randomUUID(), cardId: id, at: Date.now(), verdict: v, replaces });
+        d.ratings.push({ id: crypto.randomUUID(), cardId: id, at: Date.now(), verdict: v, replaces,...(!replaces&&session.length===1?{completedSession:true}:{}) });
       });
       if (!replaces) {
         setSession((list) => list.slice(1));

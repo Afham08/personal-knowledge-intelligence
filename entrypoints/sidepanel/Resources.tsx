@@ -173,7 +173,7 @@ function HighlightEditor({ h }: { h: Annotation }) {
         onClick={() => {
           if (confirm('Delete this highlight and its note?'))
             void action.run(async () => {
-              await updateLibrary((l) => ({ ...l, highlights: l.highlights?.filter((x) => x.id !== h.id) }));
+              await updateLibrary((l) => ({ ...l, spaces:l.spaces.map(s=>s.id===h.spaceId&&s.objective?{...s,objective:{...s.objective,maps:s.objective.maps.filter(m=>!m.ref.startsWith(h.articleId+'/h'+h.id+'/'))}}:s), highlights: l.highlights?.filter((x) => x.id !== h.id) }));
               return 'Deleted.';
             });
         }}

@@ -6,6 +6,8 @@ import {DemoSpace} from './DemoSpace';
 import { BackupPanel } from './BackupPanel';
 import { CurrentArticle } from './CurrentArticle';
 import {Management,Appearance} from './Management';
+import {StudyNavigator} from './StudyNavigator';
+import {NetworksDemo} from './NetworksDemo';
 import {Graph} from './Graph';
 import {PageTools,ImportPdf,HighlightList} from './Resources';
 import { DailyReview, SpaceChat, PassageSearch, IndexSettings } from './Intelligence';
@@ -30,6 +32,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null);
   const positions = useRef(new Map<string, number>());
   const focusTargets = useRef(new Map<string, { element: WeakRef<HTMLElement>; articleId?: string }>());
+  const [sourcePage,setSourcePage]=useState(0);
   const [listVisit, setListVisit] = useState(0);
   const library = state.status === 'ready' ? state.library : undefined;
   const selected = library?.spaces.find((space) => space.id === spaceId) ?? library?.spaces[0];
@@ -90,7 +93,8 @@ export default function App() {
     </button>
   );
 
-  function openArticle(articleId: string, from: 'home' | 'library', savedSpace?: string) {
+  function openArticle(articleId: string, from: ReaderRoute['from'], savedSpace?: string,page=0) {
+    setSourcePage(page);
     const preferred = from === 'library' && libraryFilter ? libraryFilter : selected?.id;
     const next = openReader(articleId, from, reader, preferred, savedSpace);
     setReader(next);
@@ -126,6 +130,7 @@ export default function App() {
             <p>Capture an article, save it to a space, or study it with local AI.</p>
           </div>
           <WelcomeGuide edu={edu}/>
+          {library&&selected?.objective&&<StudyNavigator model={ai.status==='ready'&&ai.settings.enabled?ai.settings.modelName:''} key={selected.id} home space={selected} library={library} open={(id,page)=>openArticle(id,'home',selected.id,page)} go={()=>navigate({view:'spaces'},true)}/>}
           <CurrentArticle space={selected} spaces={library?.spaces ?? []} onSelect={setSpaceId} libraryReady={Boolean(library)}
             ai={ai.status === 'ready' ? ai.settings : undefined}
             onOpenSaved={(id) => openArticle(id, 'home', selected?.id)} onSpaces={() => openSetup('spaces')} onSettings={() => openSetup('settings')} />
@@ -179,6 +184,8 @@ export default function App() {
           <div className="page-heading">{returnButton}<h1 data-page-heading tabIndex={-1}>Knowledge Spaces</h1>
             <p>Organize reading around the things you want to learn.</p></div>
           {edu.data.demo && route.view==='spaces' && <DemoSpace remove={edu.removeDemo}/>}
+          {library&&selected&&<StudyNavigator model={ai.status==='ready'&&ai.settings.enabled?ai.settings.modelName:''} key={selected.id} home={false} space={selected} library={library} open={(id,page)=>openArticle(id,'spaces',selected.id,page)} go={()=>navigate({view:'spaces'})}/>}
+          {route.view==='spaces'&&<NetworksDemo/>}
           {library && <KnowledgeSpaces spaces={library.spaces} selected={selected} onSelect={setSpaceId}
             onViewArticles={showSpaceArticles} links={library.links} />}
           {route.view==='spaces' && library && <Graph library={library} open={id=>openArticle(id,'library')}/>}
@@ -186,7 +193,7 @@ export default function App() {
         </div>
 
         <div data-view="library" hidden={route.view !== 'library'} className="page">
-          {library && <SavedLibrary key={listVisit} entries={entries} spaces={library.spaces} spaceFilter={libraryFilter}
+          {library && <SavedLibrary key={listVisit} sourcePage={sourcePage} entries={entries} spaces={library.spaces} spaceFilter={libraryFilter}
             onFilter={setLibraryFilter} route={reader ?? route} ai={ai.status === 'ready' ? ai.settings : undefined}
             preferredSpace={reader?.spaceId} onStudySpace={(spaceId) => setReader(current => current && { ...current, spaceId })}
             onSettings={() => openSetup('settings')}

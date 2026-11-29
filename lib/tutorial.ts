@@ -163,6 +163,16 @@ export const modules = [
       ),
     ],
   },
+  {name:'Prepare for an exam',steps:[
+step('objective','Set a study objective','Connect your syllabus, notes and practice in one subject space.','Add study objective in your subject space and save the goal.','Computer Networks · distance vector routing.','spaces','navigator'),
+step('roadmap','Confirm your syllabus','Connect your syllabus, notes and practice in one subject space.','Open Syllabus and roadmap, import a syllabus, edit the preview and confirm topics.','Computer Networks · distance vector routing.','spaces','navigator'),
+step('lecture','Import lecture notes','Connect your syllabus, notes and practice in one subject space.','Open topic materials, then select a lecture-note PDF.','Computer Networks · distance vector routing.','spaces','navigator'),
+step('paper','Organize a previous paper','Connect your syllabus, notes and practice in one subject space.','Open the question bank, import a paper, confirm its question assignments and save.','Computer Networks · distance vector routing.','spaces','navigator'),
+step('mapping','Connect notes to a topic','Connect your syllabus, notes and practice in one subject space.','Choose a passage, read its evidence and confirm the mapping.','Computer Networks · distance vector routing.','spaces','navigator'),
+step('study-now','Start a focused session','Connect your syllabus, notes and practice in one subject space.','Select a topic and choose Study now.','Computer Networks · distance vector routing.','spaces','navigator'),
+step('exam','Practice an exam question','Connect your syllabus, notes and practice in one subject space.','Answer from memory, record the attempt, then open a mapped reader for recall.','Computer Networks · distance vector routing.','spaces','navigator'),
+step('report','Review your progress','Connect your syllabus, notes and practice in one subject space.','Open Progress, gaps and estimated schedule and export your report.','Computer Networks · distance vector routing.','spaces','navigator'),
+  ]},
 ];
 export type Progress = {
   module: number;

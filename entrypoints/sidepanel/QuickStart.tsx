@@ -250,7 +250,7 @@ export function GuideInSettings({ edu }: { edu: Education }) {
       </button>
       {edu.data.demo && <button onClick={edu.removeDemo}>Remove demo space</button>}
       <details>
-        <summary>Three ways to use PKI</summary>
+        <summary>Three ways to use PKI</summary><p><strong>University subject walkthrough.</strong> Create a subject space, then choose Add study objective. Enter your goal, date and daily minutes. Preview a syllabus and confirm its topics. Import lecture PDFs under Topic materials. Import past papers into the question bank, verify wording, pages and marks, and confirm topic assignments. On Home choose Study now, practice a paper question, open the reader for recall, and mark the topic studied yourself. Check remaining gaps and export the report in Spaces. Try the fictional Computer Networks objective in Spaces to see this offline.</p>
         <p>
           <strong>Student.</strong> Import module PDFs into one subject space, annotate your thinking in its
           notes and search by page. With AI, generate recall questions; later review them offline.

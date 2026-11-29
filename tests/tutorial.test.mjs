@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { modules, move, initialProgress, readProgress } from '../lib/tutorial.ts';
-test('guided modules cover 14 unique actions with a two-action essential path', () => {
+test('guided modules cover 22 unique actions with a two-action essential path', () => {
   const steps = modules.flatMap((m) => m.steps);
-  assert.equal(new Set(steps.map((s) => s.id)).size, 14);
+  assert.equal(new Set(steps.map((s) => s.id)).size, 22);
   assert.equal(modules[0].steps.length, 2);
   for (const s of steps) assert.ok(s.why && s.how && s.example && s.target);
 });

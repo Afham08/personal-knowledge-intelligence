@@ -3,7 +3,7 @@ import type { Library, SavedArticle, SpaceArticle, KnowledgeSpace } from '../../
 export const destinations = ['home', 'spaces', 'library', 'settings'] as const;
 export type Destination = typeof destinations[number];
 
-export type ReaderRoute = { view: 'library'; articleId: string; from: 'home' | 'library'; spaceId?: string };
+export type ReaderRoute = { view: 'library'; articleId: string; from: 'home' | 'library' | 'spaces'; spaceId?: string };
 export type Route = { view: Destination } | ReaderRoute;
 
 export function openReader(articleId: string, from: ReaderRoute['from'], previous: ReaderRoute | undefined,

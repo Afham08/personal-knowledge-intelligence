@@ -71,6 +71,7 @@ export function ArticleRow({ entry, onOpen, resume }: { entry: LibraryEntry; res
 
 type StudyOptions = {
   ai?: AiSettings;
+  sourcePage?:number;
   preferredSpace?: string;
   onStudySpace: (spaceId: string) => void;
   onSettings: () => void;
@@ -127,14 +128,14 @@ export function SavedLibrary({ entries, spaces, spaceFilter, onFilter, route, on
   );
 }
 
-function ArticleDetail({ entry, backTo, onBack, onList, ai, preferredSpace, onStudySpace, onSettings, onSpaces }: StudyOptions & { entry: LibraryEntry | undefined; backTo: 'home' | 'library'; onList: () => void; onBack: () => void }) {
+function ArticleDetail({ sourcePage, entry, backTo, onBack, onList, ai, preferredSpace, onStudySpace, onSettings, onSpaces }: StudyOptions & { entry: LibraryEntry | undefined; backTo: 'home' | 'library' | 'spaces'; onList: () => void; onBack: () => void }) {
   const article = entry?.article;
   const space = entry && studySpace(entry, preferredSpace);
   return (
     <>
       <div className="page-heading">
         <div className="section-heading"><button className="text-button back-button" type="button" onClick={onBack}>
-          <Icon name="back" /> {backTo === 'home' ? 'Back to Home' : 'Back to Library'}
+          <Icon name="back" /> {backTo === 'home' ? 'Back to Home' : backTo==='spaces'?'Back to Spaces':'Back to Library'}
         </button>
           {backTo === 'home' && <button type="button" className="text-button" onClick={onList}>Library list</button>}
         </div>
@@ -149,6 +150,7 @@ function ArticleDetail({ entry, backTo, onBack, onList, ai, preferredSpace, onSt
               Open original <Icon name="external" />
             </a>}</div>
           {article.truncated && <p>The saved text contains the first 100,000 characters.</p>}
+          {sourcePage&&article.pages?.some(p=>p.page===sourcePage)?<section><h3>Source page {sourcePage}</h3><p className="article-text">{article.text.slice(article.pages.find(p=>p.page===sourcePage)!.start,article.pages.find(p=>p.page>sourcePage)?.start)}</p></section>:null}
           <details className="disclosure"><summary>Read saved text</summary><p className="article-text">{article.pages?article.pages.map((p,i)=>'Page '+p.page+'\n'+article.text.slice(p.start,article.pages?.[i+1]?.start)).join('\n'):article.text}</p></details>
         </section>
         {ai && space && <>
